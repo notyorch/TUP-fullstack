@@ -7,6 +7,20 @@
   <strong>AI Governance & Security Monitoring Platform (AIGSMP)</strong>
 </p>
 
+<!-- Badges -->
+[![License: MIT](https://img.shields.io/badge/License-MIT-00FFC2.svg?style=flat-square&logo=opensourceinitiative&logoColor=black)](LICENSE)
+[![Architecture: Monorepo](https://img.shields.io/badge/Architecture-Monorepo-111111.svg?style=flat-square&logo=docker&logoColor=00FFC2)]()
+[![Status: Concept](https://img.shields.io/badge/Status-In__Development-orange.svg?style=flat-square)]()
+[![Stage: Open--Core](https://img.shields.io/badge/Stage-Open__Core-blue.svg?style=flat-square)]()
+
+<p align="center">
+  <a href="#about-the-project">About</a> •
+  <a href="#core-architecture">Architecture</a> •
+  <a href="#repository-structure">Structure</a> •
+  <a href="#getting-started">Getting Started</a> •
+  <a href="#roadmap">Roadmap</a>
+</p>
+
 </div>
 
 ---
