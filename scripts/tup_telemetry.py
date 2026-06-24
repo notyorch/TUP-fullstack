@@ -142,6 +142,6 @@ def login_with_mfa(
     if not temp:
         return r1.json()["access_token"]
     url2 = f"{manager_url.rstrip('/')}/api/v1/auth/mfa/verify"
-    r2 = requests.post(url2, json={"temp_token": temp, "code": totp_code}, timeout=15)
+    r2 = requests.post(url2, json={"temp_token": temp, "totp_code": totp_code}, timeout=15)
     r2.raise_for_status()
     return r2.json()["access_token"]

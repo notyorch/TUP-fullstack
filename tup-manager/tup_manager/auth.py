@@ -6,7 +6,7 @@ from jose import JWTError, jwt
 import bcrypt
 import pyotp
 
-JWT_SECRET = os.getenv("TUP_JWT_SECRET", "tup-dev-secret-change-in-prod")
+JWT_SECRET = os.environ["TUP_JWT_SECRET"]
 JWT_ALGORITHM = os.getenv("TUP_JWT_ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("TUP_ACCESS_TOKEN_EXPIRE_MINUTES", "15"))
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("TUP_REFRESH_TOKEN_EXPIRE_DAYS", "7"))

@@ -37,7 +37,8 @@ PROMPTS = [
 
 
 def main():
-    sys.path.insert(0, "/app")
+    _repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, _repo_root)
     try:
         import ollama
         from tup_collector import OllamaCollector

@@ -1,3 +1,3 @@
-allowBuilds:
-  msw: set this to true or false
-  sharp: set this to true or false
+# pnpm workspace configuration
+# Only needed if tup-dashboard is part of a monorepo workspace.
+# Currently a single-package workspace.

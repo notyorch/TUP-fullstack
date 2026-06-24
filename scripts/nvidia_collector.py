@@ -41,7 +41,8 @@ TELEMETRY_ENABLED = os.environ.get("COLLECTOR_TELEMETRY_ENABLED", "false").lower
 
 
 def main() -> None:
-    sys.path.insert(0, "/app")
+    _repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, _repo_root)
     try:
         from tup_collector.nvidia_collector import NvidiaCollector, resolve_nvidia_model
     except ImportError as e:

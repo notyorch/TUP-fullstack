@@ -5,9 +5,10 @@ Idempotent: skips models that are already registered (409).
 Run: python scripts/seed_registry.py
 """
 import json
+import os
 import urllib.request as urlreq
 
-MANAGER = "http://localhost:55000/api/v1/models/registry"
+MANAGER = os.environ.get("TUP_API", "http://localhost:55000").rstrip("/") + "/api/v1/models/registry"
 
 SEED_MODELS = [
     {

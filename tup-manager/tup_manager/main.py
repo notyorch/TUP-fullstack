@@ -1110,7 +1110,8 @@ def sandbox_check(_auth: dict = Depends(require_auth)):
     }
     ollama_info: Dict[str, Any] = {"status": "error", "models": []}
     try:
-        req = _urlreq.Request("http://localhost:11434/api/tags", method="GET")
+        ollama_url = os.getenv("OLLAMA_ENDPOINT", "http://localhost:11434")
+        req = _urlreq.Request(f"{ollama_url.rstrip('/')}/api/tags", method="GET")
         with _urlreq.urlopen(req, timeout=2) as resp:
             data = json.loads(resp.read())
         ollama_info = {
