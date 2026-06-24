@@ -50,5 +50,8 @@ tup-manager/.agents/
 .claude/
 .cursor/
 
+# Agent skill lock files (Claude, OpenCode, etc.)
+**/skills-lock.json
+
 # Local Docker Compose overrides (not shipped)
 docker-compose.override.yml
