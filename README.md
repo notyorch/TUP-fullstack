@@ -13,13 +13,6 @@
 [![Status: Concept](https://img.shields.io/badge/Status-In__Development-orange.svg?style=flat-square)]()
 [![Stage: Open--Core](https://img.shields.io/badge/Stage-Open__Core-blue.svg?style=flat-square)]()
 
-<p align="center">
-  <a href="#about-the-project">About</a> •
-  <a href="#core-architecture">Architecture</a> •
-  <a href="#repository-structure">Structure</a> •
-  <a href="#getting-started">Getting Started</a> •
-  <a href="#roadmap">Roadmap</a>
-</p>
 
 </div>
 
