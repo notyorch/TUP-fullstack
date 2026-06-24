@@ -1,0 +1,11 @@
+{$TUP_DOMAIN} {
+    # Manager API — routed internally via Docker network
+    handle /api/v1/* {
+        reverse_proxy tup-manager:55000
+    }
+
+    # Dashboard — everything else
+    handle {
+        reverse_proxy tup-dashboard:3000
+    }
+}

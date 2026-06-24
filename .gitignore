@@ -1,0 +1,54 @@
+# Local env — never commit real values
+.env
+.env.*
+!.env.example
+tup-detection/.env
+
+# pnpm local store (if created at repo root)
+.pnpm-store/
+
+# Benchmark caches (large / may contain responses)
+notebooks/data/hf-cache/
+notebooks/data/ollama-response-cache.json
+
+# Logs
+manager.log
+manager_bg.log
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Node
+node_modules/
+.next/
+
+# DB
+tup-manager/data/tup.db
+
+# Local dev symlinks to tup-detection motor (scripts/link-detection.sh)
+tup-manager/tup_manager/benign_guard.py
+tup-manager/tup_manager/detection_engine.py
+tup-manager/tup_manager/ensemble_classifier.py
+tup-manager/tup_manager/injection_classifier.py
+tup-manager/tup_manager/nvidia_judge_engine.py
+tup-manager/tup_manager/prompt_segments.py
+tup-manager/tup_manager/rules_engine.py
+tup-manager/tup_manager/text_normalize.py
+
+# OS
+.DS_Store
+
+# Local IDE/agent skills (not shipped with the product)
+.agents/
+tup-manager/.agents/
+
+# IDE / agent config (local, not shipped)
+.claude/
+.cursor/
+
+# Local Docker Compose overrides (not shipped)
+docker-compose.override.yml

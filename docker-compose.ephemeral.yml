@@ -1,0 +1,17 @@
+# Ephemeral dev stack — no named volumes (DB + Caddy state live in tmpfs).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.ephemeral.yml up --build -d
+
+services:
+  tup-manager:
+    volumes:
+      - type: tmpfs
+        target: /app/data
+      - ./tup-detection/policies:/policies:ro
+
+  tup-caddy:
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - type: tmpfs
+        target: /data
+      - type: tmpfs
+        target: /config

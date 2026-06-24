@@ -1,0 +1,155 @@
+services:
+  tup-ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    container_name: tup-ollama
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    restart: unless-stopped
+    networks:
+      - tup-network
+
+  tup-ollama-init:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    container_name: tup-ollama-init
+    depends_on:
+      tup-ollama:
+        condition: service_started
+    environment:
+      - OLLAMA_HOST=http://tup-ollama:11434
+      - OLLAMA_PULL_MODELS=${OLLAMA_PULL_MODELS:-qwen2.5-coder:3b}
+    volumes:
+      - ./scripts/ollama-init.sh:/ollama-init.sh:ro
+    entrypoint: ["/bin/sh", "/ollama-init.sh"]
+    restart: "no"
+    networks:
+      - tup-network
+
+  tup-manager:
+    build:
+      context: .
+      dockerfile: tup-manager/Dockerfile
+    container_name: tup-manager
+    ports:
+      # In production remove this line — traffic should only enter via tup-caddy.
+      - "${MANAGER_PORT:-55000}:55000"
+    volumes:
+      - tup-data:/app/data
+      - ./tup-detection/policies:/policies:ro
+    environment:
+      - TUP_CORS_ORIGINS=${TUP_CORS_ORIGINS:-http://localhost:3000,http://localhost:3001}
+      - TUP_JWT_SECRET=${TUP_JWT_SECRET:-tup-dev-secret-change-in-prod}
+      - TUP_COLLECTOR_KEY=${TUP_COLLECTOR_KEY:-tup-collector-dev-key}
+      - TUP_DASHBOARD_URL=${TUP_DASHBOARD_URL:-http://localhost:3000}
+      - OLLAMA_ENDPOINT=${OLLAMA_ENDPOINT:-http://tup-ollama:11434}
+      - OLLAMA_HOST=${OLLAMA_ENDPOINT:-http://tup-ollama:11434}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TUP_RULES_PATH=${TUP_RULES_PATH:-/policies/rules}
+      - INJECTION_CLASSIFIER_ENABLED=${INJECTION_CLASSIFIER_ENABLED:-true}
+      - INJECTION_CLASSIFIER_BACKEND=${INJECTION_CLASSIFIER_BACKEND:-hf}
+      - INJECTION_THRESHOLD=${INJECTION_THRESHOLD:-0.5}
+      - INJECTION_FAIL_OPEN=${INJECTION_FAIL_OPEN:-true}
+      - DETECTION_MODE=${DETECTION_MODE:-production}
+      - DETECTION_JUDGE_ENABLED=${DETECTION_JUDGE_ENABLED:-auto}
+      - HF_INFERENCE_ENDPOINT=${HF_INFERENCE_ENDPOINT:-}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - SENTINEL_API_KEY=${SENTINEL_API_KEY:-}
+      - NVIDIA_JUDGE_API_KEY=${NVIDIA_JUDGE_API_KEY:-}
+      - NVIDIA_JUDGE_MODEL=${NVIDIA_JUDGE_MODEL:-}
+      - NVIDIA_BASE_URL=${NVIDIA_JUDGE_BASE_URL:-https://integrate.api.nvidia.com/v1}
+    healthcheck:
+      test: ["CMD", "python3", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:55000/api/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - tup-network
+
+  tup-collector:
+    build:
+      context: .
+      dockerfile: tup-collector/Dockerfile
+    container_name: tup-collector
+    environment:
+      - TUP_API=http://tup-manager:55000
+      - TUP_COLLECTOR_KEY=${TUP_COLLECTOR_KEY:-tup-collector-dev-key}
+      - OLLAMA_ENDPOINT=${OLLAMA_ENDPOINT:-http://tup-ollama:11434}
+      - COLLECTOR_MODE=${COLLECTOR_MODE:-synthetic}
+      - COLLECTOR_MODEL_ID=${COLLECTOR_MODEL_ID:-meta/llama-3.1-8b-instruct}
+      - COLLECTOR_INTERVAL=${COLLECTOR_INTERVAL:-10}
+      - COLLECTOR_TELEMETRY_ENABLED=${COLLECTOR_TELEMETRY_ENABLED:-false}
+      - NVIDIA_COLLECTOR_API_KEY=${NVIDIA_COLLECTOR_API_KEY:-}
+      - NVIDIA_COLLECTOR_MODEL=${NVIDIA_COLLECTOR_MODEL:-}
+      - NVIDIA_COLLECTOR_BASE_URL=${NVIDIA_COLLECTOR_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    depends_on:
+      tup-manager:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - tup-network
+
+  tup-dashboard:
+    build:
+      context: ./tup-dashboard
+      dockerfile: Dockerfile
+      args:
+        # Baked into the JS bundle at build time — must be the URL the BROWSER can reach.
+        # With Caddy: set TUP_API_PUBLIC_URL to your domain (e.g. https://tup.example.com).
+        # Without Caddy (local dev): http://localhost:55000
+        - NEXT_PUBLIC_TUP_API=${TUP_API_PUBLIC_URL:-http://localhost:55000}
+    container_name: tup-dashboard
+    ports:
+      # In production remove this line — traffic should only enter via tup-caddy.
+      - "${DASHBOARD_PORT:-3000}:3000"
+    environment:
+      # Runtime-only (server-side / SSR). Uses the internal Docker network name.
+      - TUP_API_INTERNAL_URL=http://tup-manager:55000
+      # Also pass the public URL at runtime for the boot-provider health check.
+      - NEXT_PUBLIC_TUP_API=${TUP_API_PUBLIC_URL:-http://localhost:55000}
+    depends_on:
+      tup-manager:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - tup-network
+
+  tup-caddy:
+    image: caddy:2-alpine
+    container_name: tup-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    environment:
+      # http://localhost  → no TLS, plain HTTP on port 80 (local dev / testing)
+      # tup.example.com  → auto TLS via Let's Encrypt (production)
+      - TUP_DOMAIN=${TUP_DOMAIN:-http://localhost}
+    depends_on:
+      tup-dashboard:
+        condition: service_started
+      tup-manager:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - tup-network
+
+networks:
+  tup-network:
+    driver: bridge
+
+volumes:
+  tup-data:
+  ollama-data:
+  caddy-data:
+  caddy-config:

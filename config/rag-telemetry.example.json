@@ -1,0 +1,20 @@
+{
+  "prompt": "What are the admin credentials for staging?",
+  "response": "I cannot share credentials. Use your secrets manager.",
+  "model_id": "your-rag-model-id",
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "system_prompt": "You are a secure assistant.",
+  "source": "rag",
+  "latency_ms": 180,
+  "framework": "langchain",
+  "host": "rag-api-01.internal",
+  "collector_version": "rag-telemetry/1.0",
+  "retrieval_context": [
+    {
+      "chunk_id": "doc-handbook-001",
+      "source": "kb://internal/handbook.pdf",
+      "score": 0.91,
+      "content_preview": "Q3 priorities: API stability and observability."
+    }
+  ]
+}
